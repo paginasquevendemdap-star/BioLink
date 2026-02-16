@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Biolink</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .background-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(40px);
+            animation: float 8s infinite ease-in-out;
+        }
+
+        .blob1 { width: 300px; height: 300px; top: -100px; left: -100px; animation-delay: 0s; }
+        .blob2 { width: 250px; height: 250px; bottom: -50px; right: -50px; animation-delay: 2s; }
+        .blob3 { width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0px, 0px); }
+            50% { transform: translate(30px, 30px); }
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .container.hidden { display: none; }
+
+        .lock-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            z-index: 10;
+            color: #667eea;
+            opacity: 0.6;
+        }
+
+        .lock-btn:hover {
+            transform: scale(1.08) rotate(15deg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0.9;
+            background: rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .top-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #4158d0);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 0%; }
+        }
+
+        .header {
+            flex-shrink: 0;
+            padding: 28px 25px 24px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: movePattern 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes movePattern {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .header-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: bubbleFloat 6s ease-in infinite;
+        }
+
+        .bubble1 { width: 35px; height: 35px; bottom: -35px; left: 10%; animation-delay: 0s; }
+        .bubble2 { width: 50px; height: 50px; bottom: -50px; left: 25%; animation-delay: 1s; }
+        .bubble3 { width: 30px; height: 30px; bottom: -30px; left: 40%; animation-delay: 2s; }
+        .bubble4 { width: 45px; height: 45px; bottom: -45px; left: 55%; animation-delay: 1.5s; }
+        .bubble5 { width: 40px; height: 40px; bottom: -40px; left: 70%; animation-delay: 2.5s; }
+        .bubble6 { width: 48px; height: 48px; bottom: -48px; left: 85%; animation-delay: 0.8s; }
+
+        @keyframes bubbleFloat {
+            0% { bottom: -60px; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { bottom: 100px; opacity: 0; transform: translateX(100px); }
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            line-height: 1.1;
+        }
+
+        .username {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-bottom: 8px;
+            letter-spacing: 0.8px;
+            position: relative;
+            z-index: 2;
+            font-weight: 600;
+        }
+
+        .description {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.5;
+            max-width: 85%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            font-weight: 500;
+        }
+
+        .scrollable-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .scrollable-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollable-area::-webkit-scrollbar-track {
+            background: rgba(100, 100, 100, 0.1);
+            border-radius: 10px;
+        }
+
+        .scrollable-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .social-button {
+            padding: 15px 17px;
+            border: none;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            min-height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .social-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.4s ease;
+            z-index: 1;
+        }
+
+        .social-button:hover::before {
+            left: 100%;
+        }
+
+        .social-button:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .instagram { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .twitter { background: linear-gradient(135deg, #1DA1F2 0%, #1a8cd8 100%); }
+        .linkedin { background: linear-gradient(135deg, #0077B5 0%, #005a96 100%); }
+        .github { background: linear-gradient(135deg, #333333 0%, #666666 100%); }
+        .youtube { background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%); }
+        .whatsapp { background: linear-gradient(135deg, #25D366 0%, #1da853 100%); }
+        .tiktok { background: linear-gradient(135deg, #000000 0%, #222222 100%); }
+        .discord { background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%); }
+
+        .button-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* ===== MODAL DE SENHA ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.hidden { display: none; }
+
+        .password-modal {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .password-modal h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .password-modal p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .modal-lock-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .password-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .password-input-group input {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .password-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-btn-cancel {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* ===== PÁGINA DE EDIÇÃO ===== */
+        .edit-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 50;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .edit-container.hidden { display: none; }
+
+        .edit-header {
+            flex-shrink: 0;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .edit-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .close-btn:hover {
+            background: white;
+            color: #667eea;
+            transform: rotate(90deg);
+        }
+
+        .edit-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            padding-bottom: 80px;
+        }
+
+        .edit-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .edit-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .edit-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .edit-section h3 {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            color: #555;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.08);
+            background: white;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* ===== SEÇÃO DE CORES DO TEXTO ===== */
+        .text-color-options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .color-card {
+            padding: 12px;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .color-preview {
+            width: 100%;
+            height: 50px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .color-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .color-card.active {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transform: scale(1.03);
+        }
+
+        .color-card-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .color-card.active .color-card-name {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        /* Cores do texto */
+        .text-color-1 { color: #FFFFFF; }
+        .text-color-2 { color: #FFD700; }
+        .text-color-3 { color: #FF69B4; }
+        .text-color-4 { color: #00CED1; }
+        .text-color-5 { color: #00FF00; }
+        .text-color-6 { color: #FF6347; }
+        .text-color-7 { color: #DDA0DD; }
+        .text-color-8 { color: #87CEEB; }
+        .text-color-9 { color: #FFB347; }
+        .text-color-10 { color: #98FB98; }
+
+        /* ===== SEÇÃO DE GRADIENTES ===== */
+        .gradient-options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .gradient-card {
+            padding: 10px;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .gradient-preview {
+            width: 100%;
+            height: 55px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .gradient-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .gradient-card.active {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transform: scale(1.03);
+        }
+
+        .gradient-card-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .gradient-card.active .gradient-card-name {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .gradient-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .gradient-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .gradient-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .gradient-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .gradient-6 { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .gradient-7 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .gradient-8 { background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%); }
+        .gradient-9 { background: linear-gradient(135deg, #2e2e78 0%, #662d8c 100%); }
+        .gradient-10 { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); }
+
+        .social-edit {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .social-edit-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            position: relative;
+        }
+
+        .social-edit-item label {
+            font-size: 12px;
+            color: #333;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .social-edit-item input {
+            padding: 8px 10px;
+            border: 2px solid #eee;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .social-edit-item input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.08);
+        }
+
+        .remove-social-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .remove-social-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .custom-links-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .add-link-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .add-link-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.25);
+        }
+
+        .custom-link-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #f093fb;
+        }
+
+        .custom-link-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .custom-link-item input {
+            padding: 8px 10px;
+            border: 2px solid #eee;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .custom-link-item input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.08);
+        }
+
+        .custom-link-buttons {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .remove-link-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .remove-link-btn:hover {
+            background: #ff5252;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 10px;
+            padding: 12px 40px;
+            background: white;
+            border-top: 1px solid #eee;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .edit-actions-buttons {
+            display: flex;
+            gap: 10px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            flex: 0;
+        }
+
+        .edit-actions-buttons.visible {
+            max-height: 50px;
+            overflow: visible;
+            flex: 0;
+        }
+
+        .save-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            white-space: nowrap;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.25);
+        }
+
+        .contribute-btn {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 0;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .contribute-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255, 215, 0, 0.25);
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 20px 20px 18px; }
+            .title { font-size: 38px; margin-bottom: 8px; }
+            .username { font-size: 13px; margin-bottom: 6px; }
+            .description { font-size: 12px; }
+            .lock-btn { width: 32px; height: 32px; font-size: 16px; top: 10px; right: 10px; }
+            .edit-content { padding: 20px 20px; padding-bottom: 75px; }
+            .gradient-options { grid-template-columns: repeat(3, 1fr); }
+            .text-color-options { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            .header { padding: 18px 15px 14px; }
+            .title { font-size: 28px; margin-bottom: 6px; }
+            .username { font-size: 12px; }
+            .lock-btn { width: 30px; height: 30px; font-size: 14px; top: 8px; right: 8px; }
+            .edit-content { padding: 16px; padding-bottom: 80px; }
+            .gradient-options { grid-template-columns: repeat(2, 1fr); }
+            .text-color-options { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="blob blob3"></div>
+    </div>
+
+    <!-- MODAL DE SENHA -->
+    <div class="modal-overlay hidden" id="passwordModal">
+        <div class="password-modal">
+            <div class="modal-lock-icon">🔒</div>
+            <h2 id="modalTitle">Criar Senha</h2>
+            <p id="modalDescription">Esta é sua primeira vez. Crie uma senha para proteger a edição.</p>
+            
+            <div class="password-input-group">
+                <input type="password" id="passwordInput" placeholder="Digite a senha" autocomplete="off">
+                <input type="password" id="passwordConfirm" placeholder="Confirme a senha" autocomplete="off" style="display: none;">
+            </div>
+            
+            <div id="errorMessage"></div>
+            
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-confirm" onclick="handlePasswordAction()">Confirmar</button>
+                <button class="modal-btn modal-btn-cancel" onclick="closePasswordModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA PRINCIPAL -->
+    <div class="container" id="mainPage">
+        <button class="lock-btn" onclick="openPasswordModal()">🔒</button>
+        <div class="top-decoration"></div>
+
+        <div class="header" id="headerGradient">
+            <div class="header-bubble bubble1"></div>
+            <div class="header-bubble bubble2"></div>
+            <div class="header-bubble bubble3"></div>
+            <div class="header-bubble bubble4"></div>
+            <div class="header-bubble bubble5"></div>
+            <div class="header-bubble bubble6"></div>
+
+            <div class="title" id="displayName">Diego Balves</div>
+            <div class="username" id="displayUsername">@diegobalvespi</div>
+            <div class="description" id="displayDescription">Desenvolvedor Full Stack | Tech Enthusiast 💻</div>
+        </div>
+
+        <div class="scrollable-area" id="linksContainer"></div>
+    </div>
+
+    <!-- PÁGINA DE EDIÇÃO -->
+    <div class="edit-container hidden" id="editPage">
+        <div class="edit-header">
+            <h2>✏️ Editar Biolink</h2>
+            <button class="close-btn" onclick="closeEditPage()">✕</button>
+        </div>
+
+        <div class="edit-content">
+            <!-- Informações Principais -->
+            <div class="edit-section">
+                <h3>📋 Informações Principais</h3>
+                <div class="form-group">
+                    <label for="editName">Nome</label>
+                    <input type="text" id="editName" placeholder="Seu nome completo">
+                </div>
+                <div class="form-group">
+                    <label for="editUsername">Usuário (@)</label>
+                    <input type="text" id="editUsername" placeholder="@seuusuario">
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Descrição</label>
+                    <textarea id="editDescription" placeholder="Descreva-se em poucas palavras"></textarea>
+                </div>
+            </div>
+
+            <!-- Cor do Texto -->
+            <div class="edit-section">
+                <h3>🎨 Cor do Texto do Cabeçalho</h3>
+                <div class="text-color-options" id="textColorOptions"></div>
+            </div>
+
+            <!-- Gradiente -->
+            <div class="edit-section">
+                <h3>🎨 Gradiente do Cabeçalho</h3>
+                <div class="gradient-options" id="gradientOptions"></div>
+            </div>
+
+            <!-- Redes Sociais -->
+            <div class="edit-section">
+                <h3>🔗 Redes Sociais</h3>
+                <div class="social-edit" id="socialLinksEdit"></div>
+            </div>
+
+            <!-- Links Personalizados -->
+            <div class="edit-section">
+                <h3>✨ Links Personalizados</h3>
+                <div class="custom-links-wrapper">
+                    <button class="add-link-btn" onclick="addCustomLink()">+ Adicionar Novo Link</button>
+                    <div id="customLinksContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-actions">
+            <div class="edit-actions-buttons" id="actionButtons">
+                <button class="save-btn" onclick="saveChanges()">💾 Salvar</button>
+            </div>
+            <a href="https://mpago.la/2w9aNZP" target="_blank" class="contribute-btn">❤️ Apoiar</a>
+        </div>
+    </div>
+
+    <script>
+        let biodata = {
+            name: 'Diego Balves',
+            username: '@diegobalvespi',
+            description: 'Desenvolvedor Full Stack | Tech Enthusiast 💻',
+            headerGradient: 'gradient-1',
+            textColor: 'text-color-1',
+            socialLinks: [
+                { name: 'Instagram', username: '@diegobalves', url: 'https://instagram.com/seuusuario', color: 'instagram', visible: true },
+                { name: 'Twitter', username: '@diegobalves', url: 'https://twitter.com/seuusuario', color: 'twitter', visible: true },
+                { name: 'LinkedIn', username: '@diegobalves', url: 'https://linkedin.com/in/seuusuario', color: 'linkedin', visible: true },
+                { name: 'GitHub', username: '@diegobalvespi', url: 'https://github.com/diegobalvespi', color: 'github', visible: true },
+                { name: 'YouTube', username: '@diegobalves', url: 'https://youtube.com/@seuusuario', color: 'youtube', visible: true },
+                { name: 'WhatsApp', username: '@diegobalves', url: 'https://wa.me/55999999999', color: 'whatsapp', visible: true },
+                { name: 'TikTok', username: '@diegobalves', url: 'https://tiktok.com/@seuusuario', color: 'tiktok', visible: true },
+                { name: 'Discord', username: '@diegobalves', url: 'https://discord.gg/seuconvite', color: 'discord', visible: true }
+            ],
+            customLinks: []
+        };
+
+        let originalBiodata = JSON.parse(JSON.stringify(biodata));
+        let passwordState = { isCreating: false, hasPassword: false, password: null };
+
+        const textColorOptions = [
+            { id: 'text-color-1', name: 'Branco', preview: '#FFFFFF' },
+            { id: 'text-color-2', name: 'Ouro', preview: '#FFD700' },
+            { id: 'text-color-3', name: 'Rosa', preview: '#FF69B4' },
+            { id: 'text-color-4', name: 'Turquesa', preview: '#00CED1' },
+            { id: 'text-color-5', name: 'Verde', preview: '#00FF00' },
+            { id: 'text-color-6', name: 'Tomate', preview: '#FF6347' },
+            { id: 'text-color-7', name: 'Orquídea', preview: '#DDA0DD' },
+            { id: 'text-color-8', name: 'Céu', preview: '#87CEEB' },
+            { id: 'text-color-9', name: 'Pêssego', preview: '#FFB347' },
+            { id: 'text-color-10', name: 'Menta', preview: '#98FB98' }
+        ];
+
+        const gradientOptions = [
+            { id: 'gradient-1', name: 'Purple', class: 'gradient-1' },
+            { id: 'gradient-2', name: 'Coral', class: 'gradient-2' },
+            { id: 'gradient-3', name: 'Cyan', class: 'gradient-3' },
+            { id: 'gradient-4', name: 'Green', class: 'gradient-4' },
+            { id: 'gradient-5', name: 'Sunset', class: 'gradient-5' },
+            { id: 'gradient-6', name: 'Ocean', class: 'gradient-6' },
+            { id: 'gradient-7', name: 'Pastel', class: 'gradient-7' },
+            { id: 'gradient-8', name: 'Warm', class: 'gradient-8' },
+            { id: 'gradient-9', name: 'Dark', class: 'gradient-9' },
+            { id: 'gradient-10', name: 'Amber', class: 'gradient-10' }
+        ];
+
+        function initializePage() {
+            renderMainPage();
+            checkPasswordStatus();
+        }
+
+        function checkPasswordStatus() {
+            const savedPassword = localStorage.getItem('biodataPassword');
+            if (savedPassword) {
+                passwordState.hasPassword = true;
+                passwordState.password = savedPassword;
+            }
+        }
+
+        function detectChanges() {
+            const currentName = document.getElementById('editName').value;
+            const currentUsername = document.getElementById('editUsername').value;
+            const currentDescription = document.getElementById('editDescription').value;
+
+            const hasChanges = 
+                currentName !== originalBiodata.name ||
+                currentUsername !== originalBiodata.username ||
+                currentDescription !== originalBiodata.description ||
+                biodata.headerGradient !== originalBiodata.headerGradient ||
+                biodata.textColor !== originalBiodata.textColor ||
+                JSON.stringify(biodata.socialLinks) !== JSON.stringify(originalBiodata.socialLinks) ||
+                JSON.stringify(biodata.customLinks) !== JSON.stringify(originalBiodata.customLinks);
+
+            const actionButtons = document.getElementById('actionButtons');
+            if (hasChanges) {
+                actionButtons.classList.add('visible');
+            } else {
+                actionButtons.classList.remove('visible');
+            }
+        }
+
+        function openPasswordModal() {
+            const modal = document.getElementById('passwordModal');
+            const input1 = document.getElementById('passwordInput');
+            const input2 = document.getElementById('passwordConfirm');
+            const title = document.getElementById('modalTitle');
+            const description = document.getElementById('modalDescription');
+            const errorMsg = document.getElementById('errorMessage');
+
+            errorMsg.textContent = '';
+            input1.value = '';
+            input2.value = '';
+
+            if (passwordState.hasPassword) {
+                passwordState.isCreating = false;
+                title.textContent = 'Acessar Edição';
+                description.textContent = 'Digite sua senha para acessar a edição.';
+                input1.placeholder = 'Digite sua senha';
+                input2.style.display = 'none';
+            } else {
+                passwordState.isCreating = true;
+                title.textContent = 'Criar Senha';
+                description.textContent = 'Esta é sua primeira vez. Crie uma senha para proteger a edição.';
+                input1.placeholder = 'Digite a senha';
+                input2.placeholder = 'Confirme a senha';
+                input2.style.display = 'block';
+            }
+
+            modal.classList.remove('hidden');
+            input1.focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        function handlePasswordAction() {
+            const input1 = document.getElementById('passwordInput');
+            const input2 = document.getElementById('passwordConfirm');
+            const errorMsg = document.getElementById('errorMessage');
+
+            if (passwordState.isCreating) {
+                if (!input1.value || !input2.value) {
+                    errorMsg.textContent = '❌ Preencha todos os campos';
+                    return;
+                }
+                if (input1.value.length < 4) {
+                    errorMsg.textContent = '❌ A senha deve ter no mínimo 4 caracteres';
+                    return;
+                }
+                if (input1.value !== input2.value) {
+                    errorMsg.textContent = '❌ As senhas não conferem';
+                    return;
+                }
+
+                passwordState.password = input1.value;
+                passwordState.hasPassword = true;
+                localStorage.setItem('biodataPassword', input1.value);
+                closePasswordModal();
+                openEditPage();
+                alert('✅ Senha criada com sucesso!');
+            } else {
+                if (!input1.value) {
+                    errorMsg.textContent = '❌ Digite a senha';
+                    return;
+                }
+                if (input1.value !== passwordState.password) {
+                    errorMsg.textContent = '❌ Senha incorreta';
+                    return;
+                }
+                closePasswordModal();
+                openEditPage();
+            }
+        }
+
+        function renderMainPage() {
+            document.getElementById('displayName').textContent = biodata.name;
+            document.getElementById('displayUsername').textContent = biodata.username;
+            document.getElementById('displayDescription').textContent = biodata.description;
+
+            const headerElement = document.getElementById('headerGradient');
+            headerElement.className = 'header ' + biodata.headerGradient;
+
+            const title = document.getElementById('displayName');
+            const username = document.getElementById('displayUsername');
+            const description = document.getElementById('displayDescription');
+
+            title.className = `title ${biodata.textColor}`;
+            username.className = biodata.textColor;
+            description.className = biodata.textColor;
+
+            const container = document.getElementById('linksContainer');
+            container.innerHTML = '';
+
+            biodata.socialLinks.forEach(link => {
+                if (link.visible) {
+                    const button = document.createElement('button');
+                    button.className = `social-button ${link.color}`;
+                    button.innerHTML = `<span class="button-name">${link.name} ${link.username}</span>`;
+                    button.onclick = () => window.open(link.url, '_blank');
+                    container.appendChild(button);
+                }
+            });
+
+            biodata.customLinks.forEach((link) => {
+                const button = document.createElement('button');
+                button.className = 'social-button';
+                button.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+                button.innerHTML = `<span class="button-name">${link.title}</span>`;
+                button.onclick = () => window.open(link.url, '_blank');
+                container.appendChild(button);
+            });
+        }
+
+        function openEditPage() {
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('editPage').classList.remove('hidden');
+            originalBiodata = JSON.parse(JSON.stringify(biodata));
+            loadEditForm();
+        }
+
+        function closeEditPage() {
+            document.getElementById('editPage').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+        }
+
+        function loadEditForm() {
+            document.getElementById('editName').value = biodata.name;
+            document.getElementById('editUsername').value = biodata.username;
+            document.getElementById('editDescription').value = biodata.description;
+
+            const textColorContainer = document.getElementById('textColorOptions');
+            textColorContainer.innerHTML = '';
+
+            textColorOptions.forEach(option => {
+                const card = document.createElement('div');
+                card.className = `color-card ${option.id === biodata.textColor ? 'active' : ''}`;
+                card.innerHTML = `
+                    <div class="color-preview" style="background-color: ${option.preview}; border: 2px solid #ddd;"></div>
+                    <div class="color-card-name">${option.name}</div>
+                `;
+                card.onclick = () => {
+                    selectTextColor(option.id);
+                    detectChanges();
+                };
+                textColorContainer.appendChild(card);
+            });
+
+            const gradientContainer = document.getElementById('gradientOptions');
+            gradientContainer.innerHTML = '';
+
+            gradientOptions.forEach(option => {
+                const card = document.createElement('div');
+                card.className = `gradient-card ${option.id === biodata.headerGradient ? 'active' : ''}`;
+                card.innerHTML = `
+                    <div class="gradient-preview ${option.class}"></div>
+                    <div class="gradient-card-name">${option.name}</div>
+                `;
+                card.onclick = () => {
+                    selectGradient(option.id);
+                    detectChanges();
+                };
+                gradientContainer.appendChild(card);
+            });
+
+            const socialContainer = document.getElementById('socialLinksEdit');
+            socialContainer.innerHTML = '';
+
+            biodata.socialLinks.forEach((link, index) => {
+                const item = document.createElement('div');
+                item.className = 'social-edit-item';
+                item.innerHTML = `
+                    <label>
+                        ${link.name}
+                        <button type="button" class="remove-social-btn" onclick="toggleSocialLink(${index}); detectChanges();">
+                            ${link.visible ? '🗑️ Remover' : '✅ Ativar'}
+                        </button>
+                    </label>
+                    <input type="text" placeholder="URL" value="${link.url}" onchange="biodata.socialLinks[${index}].url = this.value; detectChanges();">
+                    <input type="text" placeholder="Usuário (@)" value="${link.username}" onchange="biodata.socialLinks[${index}].username = this.value; detectChanges();">
+                `;
+                socialContainer.appendChild(item);
+            });
+
+            const customContainer = document.getElementById('customLinksContainer');
+            customContainer.innerHTML = '';
+
+            biodata.customLinks.forEach((link, index) => {
+                const item = document.createElement('div');
+                item.className = 'custom-link-item';
+                item.innerHTML = `
+                    <div class="custom-link-inputs">
+                        <input type="text" placeholder="Título" value="${link.title}" onchange="biodata.customLinks[${index}].title = this.value; detectChanges();">
+                        <input type="text" placeholder="URL" value="${link.url}" onchange="biodata.customLinks[${index}].url = this.value; detectChanges();">
+                    </div>
+                    <div class="custom-link-buttons">
+                        <button class="remove-link-btn" onclick="removeCustomLink(${index}); detectChanges();">🗑️ Remover</button>
+                    </div>
+                `;
+                customContainer.appendChild(item);
+            });
+
+            detectChanges();
+        }
+
+        function selectTextColor(colorId) {
+            biodata.textColor = colorId;
+            loadEditForm();
+            renderMainPage();
+        }
+
+        function selectGradient(gradientId) {
+            biodata.headerGradient = gradientId;
+            loadEditForm();
+            renderMainPage();
+        }
+
+        function toggleSocialLink(index) {
+            biodata.socialLinks[index].visible = !biodata.socialLinks[index].visible;
+            loadEditForm();
+        }
+
+        function addCustomLink() {
+            biodata.customLinks.push({ title: 'Novo Link', url: 'https://example.com' });
+            loadEditForm();
+            detectChanges();
+        }
+
+        function removeCustomLink(index) {
+            biodata.customLinks.splice(index, 1);
+            loadEditForm();
+        }
+
+        function saveChanges() {
+            biodata.name = document.getElementById('editName').value;
+            biodata.username = document.getElementById('editUsername').value;
+            biodata.description = document.getElementById('editDescription').value;
+
+            renderMainPage();
+            closeEditPage();
+            localStorage.setItem('biodata', JSON.stringify(biodata));
+            alert('✅ Alterações salvas com sucesso!');
+        }
+
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('biodata');
+            if (saved) {
+                biodata = JSON.parse(saved);
+            }
+            initializePage();
+        });
+
+        document.getElementById('passwordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePasswordModal();
+            }
+        });
+
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handlePasswordAction();
+        });
+
+        document.getElementById('passwordConfirm').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handlePasswordAction();
+        });
+
+        document.addEventListener('input', function(e) {
+            if (e.target.id === 'editName' || e.target.id === 'editUsername' || e.target.id === 'editDescription') {
+                detectChanges();
+            }
+        });
+    </script>
+</body>
+</html>
